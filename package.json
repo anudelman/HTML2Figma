@@ -1,0 +1,14 @@
+{
+  "name": "html2figma",
+  "version": "1.0.0",
+  "description": "Convert webpages to Figma designs",
+  "scripts": {
+    "build": "tsc && cp src/ui.html dist/ui.html",
+    "watch": "tsc --watch"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@figma/plugin-typings": "^1.90.0",
+    "typescript": "^5.3.3"
+  }
+}

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 12px;
+      padding: 16px;
+      background: #ffffff;
+    }
+
+    h2 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #000000;
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 500;
+      color: #333333;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #18a0fb;
+      box-shadow: 0 0 0 2px rgba(24, 160, 251, 0.2);
+    }
+
+    .options {
+      margin-bottom: 16px;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    input[type="checkbox"] {
+      margin-right: 8px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #18a0fb;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    button:hover {
+      background: #1591e6;
+    }
+
+    button:active {
+      background: #1280cc;
+    }
+
+    button:disabled {
+      background: #cccccc;
+      cursor: not-allowed;
+    }
+
+    .status {
+      margin-top: 12px;
+      padding: 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      display: none;
+    }
+
+    .status.info {
+      background: #e3f2fd;
+      color: #1976d2;
+      display: block;
+    }
+
+    .status.success {
+      background: #e8f5e9;
+      color: #388e3c;
+      display: block;
+    }
+
+    .status.error {
+      background: #ffebee;
+      color: #d32f2f;
+      display: block;
+    }
+
+    .help-text {
+      font-size: 11px;
+      color: #666666;
+      margin-top: 4px;
+    }
+
+    .divider {
+      height: 1px;
+      background: #e0e0e0;
+      margin: 16px 0;
+    }
+  </style>
+</head>
+<body>
+  <h2>HTML2Figma Converter</h2>
+
+  <div class="input-group">
+    <label for="url">Webpage URL</label>
+    <input type="text" id="url" placeholder="https://example.com" value="https://example.com">
+    <div class="help-text">Enter the URL of the webpage you want to convert</div>
+  </div>
+
+  <div class="options">
+    <label>Conversion Options</label>
+    <div class="checkbox-group">
+      <input type="checkbox" id="includeImages" checked>
+      <label for="includeImages" style="margin: 0;">Include images</label>
+    </div>
+    <div class="checkbox-group">
+      <input type="checkbox" id="preserveTextStyles" checked>
+      <label for="preserveTextStyles" style="margin: 0;">Preserve text styles</label>
+    </div>
+    <div class="checkbox-group">
+      <input type="checkbox" id="convertToAutoLayout" checked>
+      <label for="convertToAutoLayout" style="margin: 0;">Convert to Auto Layout</label>
+    </div>
+  </div>
+
+  <button id="convert">Convert to Figma</button>
+
+  <div id="status" class="status"></div>
+
+  <script>
+    const urlInput = document.getElementById('url');
+    const convertButton = document.getElementById('convert');
+    const statusDiv = document.getElementById('status');
+    const includeImagesCheckbox = document.getElementById('includeImages');
+    const preserveTextStylesCheckbox = document.getElementById('preserveTextStyles');
+    const convertToAutoLayoutCheckbox = document.getElementById('convertToAutoLayout');
+
+    function showStatus(message, type) {
+      statusDiv.textContent = message;
+      statusDiv.className = `status ${type}`;
+    }
+
+    convertButton.addEventListener('click', () => {
+      const url = urlInput.value.trim();
+
+      if (!url) {
+        showStatus('Please enter a URL', 'error');
+        return;
+      }
+
+      // Basic URL validation
+      try {
+        new URL(url);
+      } catch (e) {
+        showStatus('Please enter a valid URL', 'error');
+        return;
+      }
+
+      showStatus('Fetching webpage...', 'info');
+      convertButton.disabled = true;
+
+      parent.postMessage({
+        pluginMessage: {
+          type: 'convert',
+          url: url,
+          options: {
+            includeImages: includeImagesCheckbox.checked,
+            preserveTextStyles: preserveTextStylesCheckbox.checked,
+            convertToAutoLayout: convertToAutoLayoutCheckbox.checked
+          }
+        }
+      }, '*');
+    });
+
+    // Listen for messages from the plugin
+    window.onmessage = (event) => {
+      const msg = event.data.pluginMessage;
+
+      if (msg.type === 'conversion-status') {
+        showStatus(msg.message, msg.status);
+        if (msg.status !== 'info') {
+          convertButton.disabled = false;
+        }
+      }
+    };
+  </script>
+</body>
+</html>
