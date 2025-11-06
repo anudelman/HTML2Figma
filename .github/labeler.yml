@@ -1,0 +1,31 @@
+# Configuration for the labeler action
+# Labels PRs based on changed files
+
+documentation:
+  - '**/*.md'
+  - 'docs/**/*'
+
+dependencies:
+  - 'package.json'
+  - 'package-lock.json'
+  - 'yarn.lock'
+  - 'pnpm-lock.yaml'
+
+configuration:
+  - '*.config.js'
+  - '*.config.ts'
+  - '.github/**/*'
+  - 'tsconfig.json'
+  - '.eslintrc*'
+  - '.prettierrc*'
+
+tests:
+  - '**/*.test.ts'
+  - '**/*.test.js'
+  - '**/*.spec.ts'
+  - '**/*.spec.js'
+  - 'tests/**/*'
+  - '__tests__/**/*'
+
+github-actions:
+  - '.github/workflows/**/*'

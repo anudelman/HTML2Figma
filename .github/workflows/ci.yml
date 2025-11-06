@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master, develop ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x]
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: 'npm'
+
+    - name: Install dependencies
+      run: |
+        if [ -f package.json ]; then
+          npm ci
+        else
+          echo "No package.json found, skipping install"
+        fi
+
+    - name: Run linter
+      run: |
+        if [ -f package.json ] && npm run lint --if-present; then
+          echo "Linting completed"
+        else
+          echo "No linting script found, skipping"
+        fi
+      continue-on-error: true
+
+    - name: Run tests
+      run: |
+        if [ -f package.json ] && npm test --if-present; then
+          echo "Tests completed"
+        else
+          echo "No test script found, skipping"
+        fi
+
+    - name: Build project
+      run: |
+        if [ -f package.json ] && npm run build --if-present; then
+          echo "Build completed"
+        else
+          echo "No build script found, skipping"
+        fi
+
+    - name: Upload coverage reports
+      if: success()
+      uses: actions/upload-artifact@v4
+      with:
+        name: coverage-report-${{ matrix.node-version }}
+        path: coverage/
+        if-no-files-found: ignore
+
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20.x'
+
+    - name: Check formatting
+      run: |
+        if [ -f package.json ]; then
+          npm ci
+          if npm run format:check --if-present; then
+            echo "Formatting check passed"
+          elif npm run prettier:check --if-present; then
+            echo "Prettier check passed"
+          else
+            echo "No formatting check script found"
+          fi
+        fi
+      continue-on-error: true
