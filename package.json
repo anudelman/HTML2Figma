@@ -1,0 +1,16 @@
+{
+  "name": "html2figma-converter",
+  "version": "1.0.0",
+  "description": "A Figma plugin that converts webpages to Figma designs",
+  "main": "code.js",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch"
+  },
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@figma/plugin-typings": "^1.90.0",
+    "typescript": "^5.0.0"
+  }
+}
